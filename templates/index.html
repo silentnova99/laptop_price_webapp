@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Laptop Price Predictor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <main class="page-shell">
+    <section class="hero-panel">
+      <div class="hero-copy">
+        <p class="eyebrow">2026 Laptop Estimates</p>
+        <h1>Premium Laptop Price Predictor</h1>
+        <p>Choose your laptop specs and get a smart estimate in both euro and Indian rupees with an updated 2026 exchange rate.</p>
+      </div>
+    </section>
+
+    <section class="calculator-panel">
+      <div class="card top-card">
+        <div>
+          <h2>Predict laptop value</h2>
+          <p>Use the latest dataset guide and realistic options to estimate modern laptop pricing.</p>
+        </div>
+        <div class="tag">Data Year 2026</div>
+      </div>
+
+      <form method="POST" class="predict-form">
+        <div class="grid-col-2">
+          <label class="input-group">
+            <span>Company</span>
+            <select name="Company" required>
+              <option value="" disabled selected>Select Company</option>
+              {% for company in options.companies %}
+                <option value="{{ company }}" {% if request.form.Company == company %}selected{% endif %}>{{ company }}</option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <label class="input-group">
+            <span>Type</span>
+            <select name="TypeName" required>
+              <option value="" disabled selected>Select Type</option>
+              {% for type in options.types %}
+                <option value="{{ type }}" {% if request.form.TypeName == type %}selected{% endif %}>{{ type }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+
+        <div class="grid-col-2">
+          <label class="input-group">
+            <span>CPU Family</span>
+            <select name="CpuFamily" required>
+              <option value="" disabled selected>Select CPU Family</option>
+              {% for cpu in options.cpu_families %}
+                <option value="{{ cpu }}" {% if request.form.CpuFamily == cpu %}selected{% endif %}>{{ cpu }}</option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <label class="input-group">
+            <span>GPU Tier</span>
+            <select name="GpuTier" required>
+              <option value="" disabled selected>Select GPU Tier</option>
+              {% for gpu in options.gpu_tiers %}
+                <option value="{{ gpu }}" {% if request.form.GpuTier == gpu %}selected{% endif %}>{{ gpu }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+
+        <div class="grid-col-2">
+          <label class="input-group">
+            <span>RAM (GB)</span>
+            <input type="number" name="Ram" min="2" step="1" value="{{ request.form.Ram or '' }}" required />
+          </label>
+
+          <label class="input-group">
+            <span>Storage (GB)</span>
+            <input type="number" name="Memory" min="64" step="64" value="{{ request.form.Memory or '' }}" required />
+          </label>
+        </div>
+
+        <div class="grid-col-2">
+          <label class="input-group">
+            <span>Storage Type</span>
+            <select name="StorageType" required>
+              <option value="" disabled selected>Select Storage Type</option>
+              {% for storage in options.storage_types %}
+                <option value="{{ storage }}" {% if request.form.StorageType == storage %}selected{% endif %}>{{ storage }}</option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <label class="input-group">
+            <span>Weight (kg)</span>
+            <input type="number" name="Weight" min="0.8" step="0.01" value="{{ request.form.Weight or '' }}" required />
+          </label>
+        </div>
+
+        <div class="grid-col-2">
+          <label class="input-group">
+            <span>Show Price In</span>
+            <select name="Currency" required>
+              <option value="EUR" {% if currency == 'EUR' %}selected{% endif %}>Euro (€)</option>
+              <option value="INR" {% if currency == 'INR' %}selected{% endif %}>Indian Rupee (₹)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="button-row">
+          <button type="submit">Predict Price</button>
+        </div>
+      </form>
+
+      {% if predicted_price is not none %}
+        <div class="result-card">
+          <div class="result-copy">
+            <p class="small-label">Estimated price</p>
+            <h2>{{ currency_symbol }} {{ '%.2f'|format(predicted_price) }}</h2>
+            <p class="secondary">
+              {% if currency == 'EUR' %}
+                Approx. ₹ {{ '%.0f'|format(predicted_price_inr) }}
+              {% else %}
+                Approx. € {{ '%.2f'|format(predicted_price_eur) }}
+              {% endif %}
+            </p>
+            <p class="secondary">Estimated range: {{ currency_symbol }} {{ '%.0f'|format(price_min) }} - {{ currency_symbol }} {{ '%.0f'|format(price_max) }}</p>
+          </div>
+          <div class="result-badge">Updated at 2026 rate</div>
+        </div>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
+
